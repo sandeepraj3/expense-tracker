@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker - Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        💰 Expense Tracker
+      </div>
+      <nav class="sidebar-menu">
+        <div class="menu-item active" data-page="dashboard">📊 Dashboard</div>
+        <div class="menu-item" data-page="expenses">💸 Expenses</div>
+        <div class="menu-item" data-page="budget">💰 Budget</div>
+        <div class="menu-item" data-page="reports">📈 Reports</div>
+        <div class="menu-item" data-page="ai-insights">🤖 AI Insights</div>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <div class="header">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <div class="user-info">
+            <p>Welcome, <span id="user-name">User</span></p>
+            <small id="user-email"></small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="theme-toggle" class="theme-toggle">🌙 Dark Mode</button>
+          <button id="logout-btn" class="logout-btn">🚪 Logout</button>
+        </div>
+      </div>
+
+      <!-- Dashboard Page -->
+      <div id="dashboard-page" class="page-content">
+        <!-- Stats -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Spent</h3>
+            <div class="stat-value" id="stat-total">$0.00</div>
+          </div>
+          <div class="stat-card secondary">
+            <h3>This Month</h3>
+            <div class="stat-value" id="stat-month">$0.00</div>
+          </div>
+          <div class="stat-card warning">
+            <h3>Expenses Count</h3>
+            <div class="stat-value" id="stat-count">0</div>
+          </div>
+        </div>
+
+        <!-- Chart -->
+        <div class="section">
+          <h2>📊 Spending by Category</h2>
+          <div class="chart-container">
+            <canvas id="chart-category"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="section">
+          <h2>💸 Recent Expenses</h2>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recent-expenses-table">
+                <tr>
+                  <td colspan="5" class="empty-state">No expenses yet. Start adding expenses!</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expenses Page -->
+      <div id="expenses-page" class="page-content" style="display: none;">
+        <!-- Add Expense Form -->
+        <div class="section">
+          <h2>➕ Add New Expense</h2>
+          <form id="expense-form" class="form-grid">
+            <div class="form-group">
+              <label for="expense-date">Date</label>
+              <input type="date" id="expense-date" required>
+            </div>
+
+            <div class="form-group">
+              <label for="expense-description">Description</label>
+              <input type="text" id="expense-description" placeholder="e.g., Groceries" required>
+            </div>
+
+            <div class="form-group">
+              <label for="expense-amount">Amount</label>
+              <input type="number" id="expense-amount" placeholder="0.00" min="0.01" step="0.01" required>
+            </div>
+
+            <div class="form-group">
+              <label for="expense-category">Category</label>
+              <select id="expense-category" required>
+                <option value="">Select Category</option>
+                <option value="Food">🍔 Food</option>
+                <option value="Transport">🚗 Transport</option>
+                <option value="Entertainment">🎬 Entertainment</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Bills">📄 Bills</option>
+                <option value="Health">🏥 Health</option>
+                <option value="Work">💼 Work</option>
+                <option value="Other">📌 Other</option>
+              </select>
+            </div>
+
+            <div class="form-group form-full">
+              <label for="expense-notes">Notes (Optional)</label>
+              <textarea id="expense-notes" placeholder="Add notes..." rows="3"></textarea>
+            </div>
+
+            <div class="form-actions form-full">
+              <button type="submit" class="btn btn-primary">💾 Add Expense</button>
+              <button type="button" id="ai-suggest-btn" class="btn btn-secondary">🤖 AI Suggest Category</button>
+            </div>
+
+            <div id="expense-error" class="error-message form-full"></div>
+            <div id="expense-success" class="success-message form-full"></div>
+          </form>
+        </div>
+
+        <!-- Filter -->
+        <div class="section">
+          <h2>🔍 Filter Expenses</h2>
+          <div class="filter-bar">
+            <input type="date" id="filter-start" placeholder="Start Date">
+            <input type="date" id="filter-end" placeholder="End Date">
+            <select id="filter-category">
+              <option value="">All Categories</option>
+              <option value="Food">🍔 Food</option>
+              <option value="Transport">🚗 Transport</option>
+              <option value="Entertainment">🎬 Entertainment</option>
+              <option value="Shopping">🛍️ Shopping</option>
+              <option value="Bills">📄 Bills</option>
+              <option value="Health">🏥 Health</option>
+              <option value="Work">💼 Work</option>
+              <option value="Other">📌 Other</option>
+            </select>
+            <button id="reset-filter" class="btn btn-secondary">🔄 Reset</button>
+            <button id="export-csv" class="btn btn-primary">📥 Export CSV</button>
+          </div>
+        </div>
+
+        <!-- Expenses List -->
+        <div class="section">
+          <h2>📋 All Expenses</h2>
+          <div id="expenses-loading" class="loading" style="display: none;">
+            <div class="loader"></div>
+            Loading expenses...
+          </div>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Category</th>
+                  <th>Amount</th>
+                  <th>Notes</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenses-table">
+                <tr>
+                  <td colspan="6" class="empty-state">No expenses found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="pagination" class="pagination"></div>
+        </div>
+      </div>
+
+      <!-- Budget Page -->
+      <div id="budget-page" class="page-content" style="display: none;">
+        <!-- Set Budget Form -->
+        <div class="section">
+          <h2>➕ Set Budget</h2>
+          <form id="budget-form" class="form-grid">
+            <div class="form-group">
+              <label for="budget-category">Category</label>
+              <select id="budget-category" required>
+                <option value="">Select Category</option>
+                <option value="Food">🍔 Food</option>
+                <option value="Transport">🚗 Transport</option>
+                <option value="Entertainment">🎬 Entertainment</option>
+                <option value="Shopping">🛍️ Shopping</option>
+                <option value="Bills">📄 Bills</option>
+                <option value="Health">🏥 Health</option>
+                <option value="Work">💼 Work</option>
+                <option value="Other">📌 Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="budget-amount">Budget Amount ($)</label>
+              <input type="number" id="budget-amount" placeholder="0.00" min="0.01" step="0.01" required>
+            </div>
+
+            <div class="form-actions form-full">
+              <button type="submit" class="btn btn-primary">💾 Set Budget</button>
+            </div>
+
+            <div id="budget-error" class="error-message form-full"></div>
+            <div id="budget-success" class="success-message form-full"></div>
+          </form>
+        </div>
+
+        <!-- Budgets List -->
+        <div class="section">
+          <h2>💰 Monthly Budgets</h2>
+          <div id="budgets-loading" class="loading" style="display: none;">
+            <div class="loader"></div>
+            Loading budgets...
+          </div>
+          <div id="budgets-list"></div>
+        </div>
+      </div>
+
+      <!-- Reports Page -->
+      <div id="reports-page" class="page-content" style="display: none;">
+        <!-- Month/Year Selector -->
+        <div class="section">
+          <h2>📈 Reports</h2>
+          <div class="filter-bar">
+            <input type="month" id="report-month" required>
+            <button id="generate-report" class="btn btn-primary">Generate Report</button>
+            <button id="download-report" class="btn btn-secondary" style="display: none;">📥 Download PDF</button>
+          </div>
+        </div>
+
+        <!-- Report Content -->
+        <div id="report-content" style="display: none;">
+          <div class="section">
+            <h2 id="report-title">Monthly Report</h2>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <h3>Total Spent</h3>
+                <div class="stat-value" id="report-total">$0.00</div>
+              </div>
+              <div class="stat-card secondary">
+                <h3>Expense Count</h3>
+                <div class="stat-value" id="report-count">0</div>
+              </div>
+              <div class="stat-card warning">
+                <h3>Change from Previous</h3>
+                <div class="stat-value" id="report-change">+0%</div>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <canvas id="chart-category-report"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Insights Page -->
+      <div id="ai-insights-page" class="page-content" style="display: none;">
+        <div class="section">
+          <h2>🤖 AI Insights</h2>
+          <div id="ai-loading" class="loading">
+            <div class="loader"></div>
+            Loading AI insights...
+          </div>
+          <div id="ai-insights-content" style="display: none;">
+            <div style="background: var(--bg-secondary); padding: 20px; border-radius: 8px; line-height: 1.8;">
+              <p id="ai-insights-text"></p>
+            </div>
+            <div class="stats-grid" style="margin-top: 20px;">
+              <div class="stat-card">
+                <h3>Total Spent</h3>
+                <div class="stat-value" id="ai-total">$0.00</div>
+              </div>
+              <div class="stat-card secondary">
+                <h3>This Month</h3>
+                <div class="stat-value" id="ai-month">$0.00</div>
+              </div>
+              <div class="stat-card warning">
+                <h3>Top Category</h3>
+                <div class="stat-value" id="ai-category">-</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Expense Modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Expense</h2>
+        <button type="button" class="modal-close">&times;</button>
+      </div>
+      <form id="edit-expense-form" class="form-grid">
+        <div class="form-group">
+          <label for="edit-date">Date</label>
+          <input type="date" id="edit-date" required>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-description">Description</label>
+          <input type="text" id="edit-description" required>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-amount">Amount</label>
+          <input type="number" id="edit-amount" min="0.01" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-category">Category</label>
+          <select id="edit-category" required>
+            <option value="Food">🍔 Food</option>
+            <option value="Transport">🚗 Transport</option>
+            <option value="Entertainment">🎬 Entertainment</option>
+            <option value="Shopping">🛍️ Shopping</option>
+            <option value="Bills">📄 Bills</option>
+            <option value="Health">🏥 Health</option>
+            <option value="Work">💼 Work</option>
+            <option value="Other">📌 Other</option>
+          </select>
+        </div>
+
+        <div class="form-group form-full">
+          <label for="edit-notes">Notes</label>
+          <textarea id="edit-notes" rows="3"></textarea>
+        </div>
+
+        <div class="form-actions form-full">
+          <button type="submit" class="btn btn-primary">💾 Update Expense</button>
+          <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+        </div>
+
+        <div id="edit-error" class="error-message form-full"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/expenses.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/filters.js"></script>
+  <script src="js/budget.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/ai-suggestions.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

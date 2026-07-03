@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense Tracker - Login</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="auth-container">
+      <div class="auth-card">
+        <h1>💰 Expense Tracker</h1>
+        <p class="subtitle">Manage your expenses smartly</p>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input
+              type="email"
+              id="login-email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="Enter your password"
+              required
+            />
+          </div>
+
+          <div id="login-error" class="error-message"></div>
+
+          <button type="submit" class="auth-button">Login</button>
+        </form>
+
+        <!-- Register Form (Hidden by default) -->
+        <form id="register-form" class="auth-form" style="display: none">
+          <div class="form-group">
+            <label for="register-name">Full Name</label>
+            <input
+              type="text"
+              id="register-name"
+              placeholder="Enter your full name"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="register-email">Email</label>
+            <input
+              type="email"
+              id="register-email"
+              placeholder="Enter your email"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="register-password">Password</label>
+            <input
+              type="password"
+              id="register-password"
+              placeholder="Enter password (min 6 chars)"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="register-confirm">Confirm Password</label>
+            <input
+              type="password"
+              id="register-confirm"
+              placeholder="Confirm password"
+              required
+            />
+          </div>
+
+          <div id="register-error" class="error-message"></div>
+
+          <button type="submit" class="auth-button">Sign Up</button>
+        </form>
+
+        <!-- Toggle Forms -->
+        <div class="toggle-form-link">
+          <span id="login-toggle-text"
+            >Don't have an account? <a id="toggle-to-register">Sign Up</a></span
+          >
+          <span id="register-toggle-text" style="display: none"
+            >Already have an account? <a id="toggle-to-login">Login</a></span
+          >
+        </div>
+      </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/auth.js"></script>
+  </body>
+</html>
